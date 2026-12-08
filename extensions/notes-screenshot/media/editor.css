@@ -1,0 +1,128 @@
+html,
+body {
+	height: 100%;
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	background: var(--vscode-editor-background);
+	color: var(--vscode-foreground);
+	font-family: -apple-system, system-ui, sans-serif;
+}
+
+.toolbar {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex: none;
+	padding: 6px 10px;
+	border-bottom: 1px solid var(--vscode-editorWidget-border, rgba(128, 128, 128, 0.35));
+	user-select: none;
+}
+
+.group {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.toolbar button {
+	min-width: 30px;
+	height: 30px;
+	padding: 0 8px;
+	font-size: 16px;
+	line-height: 1;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
+.toolbar button:hover {
+	background: var(--vscode-toolbar-hoverBackground, rgba(128, 128, 128, 0.25));
+}
+
+.toolbar button.active {
+	background: var(--vscode-button-background);
+	color: var(--vscode-button-foreground);
+}
+
+.toolbar button:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+.toolbar button.primary {
+	background: var(--vscode-button-background);
+	color: var(--vscode-button-foreground);
+	font-size: 13px;
+}
+
+.toolbar button.primary:hover {
+	background: var(--vscode-button-hoverBackground);
+}
+
+#cancel {
+	font-size: 13px;
+}
+
+.color {
+	width: 26px;
+	height: 26px;
+	min-width: 26px;
+	padding: 0;
+	border-radius: 50%;
+	border: 2px solid transparent;
+}
+
+.color.active {
+	border-color: var(--vscode-focusBorder, #ffffff);
+}
+
+.color-red {
+	background: #ff3b30;
+}
+
+.color-yellow {
+	background: #ffcc00;
+}
+
+.color-blue {
+	background: #0a84ff;
+}
+
+.spacer {
+	flex: 1;
+}
+
+#stage {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
+}
+
+#canvas {
+	position: absolute;
+	inset: 0;
+}
+
+#base-image {
+	display: none;
+}
+
+.text-input {
+	position: absolute;
+	z-index: 1;
+	margin: 0;
+	padding: 0 2px;
+	background: transparent;
+	border: 1px dashed var(--vscode-focusBorder, #3794ff);
+	outline: none;
+	font-family: sans-serif;
+}

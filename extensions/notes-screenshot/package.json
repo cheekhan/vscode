@@ -1,0 +1,39 @@
+{
+  "name": "notes-screenshot",
+  "displayName": "Notes Screenshot",
+  "description": "Capture a region of the desktop and annotate it, then copy it or save it as a PNG.",
+  "version": "0.1.0",
+  "publisher": "vscode",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.70.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./out/extension",
+  "contributes": {
+    "commands": [
+      {
+        "command": "notes.screenshot.capture",
+        "title": "Screenshot & Annotate",
+        "category": "Notes"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "notes.screenshot.capture",
+        "key": "cmd+shift+a",
+        "when": "isMac"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "npm-run-all2 -lp build-ext build-webview",
+    "watch": "npm-run-all2 -lp watch-ext watch-webview",
+    "build-ext": "gulp compile-extension:notes-screenshot",
+    "watch-ext": "gulp watch-extension:notes-screenshot",
+    "build-webview": "node ./esbuild.webview.mts",
+    "watch-webview": "node ./esbuild.webview.mts --watch"
+  }
+}

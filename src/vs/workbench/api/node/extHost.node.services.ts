@@ -1,0 +1,35 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+import { InstantiationType, registerSingleton } from '../../../platform/instantiation/common/extensions.js';
+import { NativeExtHostSearch } from './extHostSearch.js';
+import { ExtHostExtensionService } from './extHostExtensionService.js';
+import { IExtHostExtensionService } from '../common/extHostExtensionService.js';
+import { IExtHostSearch } from '../common/extHostSearch.js';
+import { IExtensionStoragePaths } from '../common/extHostStoragePaths.js';
+import { ExtensionStoragePaths } from './extHostStoragePaths.js';
+import { ExtHostLoggerService } from './extHostLoggerService.js';
+import { ILogService, ILoggerService } from '../../../platform/log/common/log.js';
+import { NodeExtHostVariableResolverProviderService } from './extHostVariableResolverService.js';
+import { IExtHostVariableResolverProvider } from '../common/extHostVariableResolverService.js';
+import { ExtHostLogService } from '../common/extHostLogService.js';
+import { SyncDescriptor } from '../../../platform/instantiation/common/descriptors.js';
+import { ISignService } from '../../../platform/sign/common/sign.js';
+import { SignService } from '../../../platform/sign/node/signService.js';
+
+// #########################################################################
+// ###                                                                   ###
+// ### !!! PLEASE ADD COMMON IMPORTS INTO extHost.common.services.ts !!! ###
+// ###                                                                   ###
+// #########################################################################
+
+registerSingleton(IExtHostExtensionService, ExtHostExtensionService, InstantiationType.Eager);
+registerSingleton(ILoggerService, ExtHostLoggerService, InstantiationType.Delayed);
+registerSingleton(ILogService, new SyncDescriptor(ExtHostLogService, [false], true));
+registerSingleton(ISignService, SignService, InstantiationType.Delayed);
+registerSingleton(IExtensionStoragePaths, ExtensionStoragePaths, InstantiationType.Eager);
+
+registerSingleton(IExtHostSearch, NativeExtHostSearch, InstantiationType.Eager);
+registerSingleton(IExtHostVariableResolverProvider, NodeExtHostVariableResolverProviderService, InstantiationType.Eager);
