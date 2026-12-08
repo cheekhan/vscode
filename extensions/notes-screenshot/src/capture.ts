@@ -30,7 +30,14 @@ export async function captureScreenRegion(): Promise<Uint8Array | undefined> {
 			return undefined;
 		}
 
-		const data = await fs.readFile(tempFile);
+		let data: Buffer;
+		try {
+			data = await fs.readFile(tempFile);
+		} catch {
+			// On some macOS versions, cancelling the picker exits with code 0
+			// but writes no file.
+			return undefined;
+		}
 		return data.length > 0 ? new Uint8Array(data) : undefined;
 	} finally {
 		await fs.unlink(tempFile).catch(() => undefined);

@@ -1,9 +1,10 @@
 async page => {
+	await page.goto('http://127.0.0.1:8471/index.html');
+	await page.waitForTimeout(300);
 	const canvas = await page.$('#canvas');
 	if (!canvas) {
 		return { error: 'canvas not found' };
 	}
-	await page.waitForTimeout(300);
 	const box = await canvas.boundingBox();
 	if (!box) {
 		return { error: 'canvas has no box' };
@@ -68,6 +69,55 @@ async page => {
 	}
 
 	const baseline = await exportSummary();
+
+	const metrics = await page.evaluate(() => {
+		const image = document.getElementById('base-image');
+		const stage = document.getElementById('stage');
+		const viewWidth = stage.clientWidth;
+		const viewHeight = stage.clientHeight;
+		const scale = Math.min(viewWidth / image.naturalWidth, viewHeight / image.naturalHeight);
+		return {
+			scale,
+			offsetX: (viewWidth - image.naturalWidth * scale) / 2,
+			offsetY: (viewHeight - image.naturalHeight * scale) / 2,
+		};
+	});
+	await page.mouse.move(box.x + metrics.offsetX + 15, box.y + 15);
+	await page.mouse.down();
+	await page.mouse.move(box.x + metrics.offsetX + 115, box.y + 115, { steps: 6 });
+	await page.mouse.up();
+	await page.waitForTimeout(100);
+	results.placement = await page.evaluate(expectedX => {
+		const canvas = document.getElementById('canvas');
+		const image = document.getElementById('base-image');
+		const stage = document.getElementById('stage');
+		const viewWidth = stage.clientWidth;
+		const viewHeight = stage.clientHeight;
+		const scale = Math.min(viewWidth / image.naturalWidth, viewHeight / image.naturalHeight);
+		const offsetX = (viewWidth - image.naturalWidth * scale) / 2;
+		const dpr = window.devicePixelRatio || 1;
+		const ctx = canvas.getContext('2d');
+		const countRed = (x, y, width, height) => {
+			const w = Math.max(1, Math.round(width * dpr));
+			const h = Math.max(1, Math.round(height * dpr));
+			const data = ctx.getImageData(Math.round(x * dpr), Math.round(y * dpr), w, h).data;
+			let count = 0;
+			for (let i = 0; i < data.length; i += 4) {
+				if (data[i] > 200 && data[i + 1] < 120 && data[i + 2] < 120) {
+					count++;
+				}
+			}
+			return count;
+		};
+		return {
+			scale, offsetX,
+			atExpected: countRed(expectedX - 10, 5, 140, 15),
+			marginLeftRed: offsetX > 20 ? countRed(0, 0, offsetX - 10, viewHeight) : 0,
+		};
+	}, metrics.offsetX);
+	await page.click('#undo');
+	await page.waitForTimeout(100);
+
 	results.baseline = { length: baseline.length, width: baseline.width, height: baseline.height };
 
 	await drag(100, 100, 300, 250);

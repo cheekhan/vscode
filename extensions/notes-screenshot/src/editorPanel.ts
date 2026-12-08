@@ -81,6 +81,7 @@ async function finish(panel: vscode.WebviewPanel, png: Uint8Array): Promise<void
 		panel.dispose();
 	} catch (error) {
 		vscode.window.showErrorMessage(`Failed to save the screenshot: ${getErrorMessage(error)}`);
+		void panel.webview.postMessage({ type: 'save-failed' });
 	}
 }
 

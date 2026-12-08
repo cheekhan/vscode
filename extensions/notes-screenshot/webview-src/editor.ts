@@ -133,11 +133,14 @@ function draw(): void {
 	context.imageSmoothingEnabled = scale < 1;
 	context.drawImage(baseImage, offsetX, offsetY, baseImage.naturalWidth * scale, baseImage.naturalHeight * scale);
 
+	context.save();
+	context.translate(offsetX, offsetY);
 	for (const op of ops) {
 		if (op.kind !== 'crop') {
 			drawOp(context, op, scale);
 		}
 	}
+	context.restore();
 
 	const crop = effectiveCrop();
 	if (crop) {
@@ -148,7 +151,10 @@ function draw(): void {
 		if (draft.kind === 'crop') {
 			drawCropDraft(draft);
 		} else {
+			context.save();
+			context.translate(offsetX, offsetY);
 			drawOp(context, draft, scale);
+			context.restore();
 		}
 	}
 }
@@ -284,15 +290,18 @@ function updateToolbarState(): void {
 
 function bindCanvas(): void {
 	canvas.addEventListener('pointerdown', event => {
-		if (!ready || event.button !== 0) {
-			return;
-		}
-		if (tool === 'text') {
-			openTextInput(event, toImage(event));
+		if (!ready || event.button !== 0 || tool === 'text') {
 			return;
 		}
 		canvas.setPointerCapture(event.pointerId);
 		dragStart = toImage(event);
+	});
+
+	canvas.addEventListener('click', event => {
+		if (!ready || tool !== 'text') {
+			return;
+		}
+		openTextInput(event, toImage(event));
 	});
 
 	canvas.addEventListener('pointermove', event => {
@@ -362,7 +371,7 @@ function commit(op: Op): boolean {
 	return true;
 }
 
-function openTextInput(event: PointerEvent, point: { x: number; y: number }): void {
+function openTextInput(event: MouseEvent, point: { x: number; y: number }): void {
 	const rect = canvas.getBoundingClientRect();
 	const input = document.createElement('input');
 	input.type = 'text';
@@ -475,6 +484,12 @@ function bindKeyboard(): void {
 			} else {
 				undo();
 			}
+		}
+	});
+
+	window.addEventListener('message', event => {
+		if (event.data?.type === 'save-failed') {
+			doneButton.disabled = false;
 		}
 	});
 }
